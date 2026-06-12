@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prompt Atelier — Browse AI Website Designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#fafafa;--card:#ffffff;--card2:#f4f4f5;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#18181b;--muted:#71717a;--muted2:#a1a1aa;
+  --accent1:#7c3aed;--accent2:#6366f1;
+  --pill-border:rgba(0,0,0,0.1);
+}
+html{font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d4d4d8;border-radius:99px}
+.serif{font-family:'Fraunces',serif}
+
+/* NAV */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 40px;max-width:1400px;margin:0 auto;
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;letter-spacing:-0.3px;text-decoration:none;color:var(--text)}
+.logo-icon{
+  width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;
+  flex-shrink:0;
+}
+.nav-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:999px;padding:7px 16px;font-size:12.5px;color:var(--muted);font-weight:500;
+}
+.nav-badge b{color:var(--accent1);font-weight:600}
+
+/* HERO GRID */
+.hero-grid{
+  max-width:1400px;margin:0 auto;padding:24px 40px 36px;
+  display:grid;grid-template-columns:1fr 1.35fr;gap:40px;align-items:end;
+}
+@media(max-width:1100px){.hero-grid{grid-template-columns:1fr;gap:28px}}
+
+.hero-left h1{
+  font-size:clamp(34px,4.6vw,58px);
+  font-weight:600;line-height:1.08;letter-spacing:-1.5px;
+  margin-bottom:18px;color:var(--text);
+}
+.hero-left h1 em{font-style:italic;color:#52525b;font-weight:500}
+.hero-sub{
+  color:var(--muted);font-size:15.5px;line-height:1.7;max-width:430px;margin-bottom:28px;
+}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 24px;border-radius:999px;border:none;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#fff;font-size:14px;font-weight:600;font-family:inherit;
+  cursor:pointer;transition:all .2s;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,58,237,0.3)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 24px;border-radius:999px;
+  background:transparent;border:1.5px solid var(--text);
+  color:var(--text);font-size:14px;font-weight:600;font-family:inherit;
+  cursor:pointer;transition:all .2s;
+}
+.btn-secondary:hover{background:var(--card2)}
+.btn-secondary svg, .btn-primary svg{flex-shrink:0}
+
+.feature-row{display:flex;gap:28px;flex-wrap:wrap}
+.feature-item{display:flex;align-items:flex-start;gap:10px;max-width:160px}
+.feature-item svg{flex-shrink:0;margin-top:1px;color:var(--text)}
+.feature-item .ft-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.feature-item .ft-sub{font-size:12px;color:var(--muted)}
+
+/* FEATURED CARD */
+.featured-card{
+  position:relative;border-radius:20px;overflow:hidden;
+  border:1px solid var(--border);
+  background:var(--card2);
+  aspect-ratio:16/10.5;
+  display:flex;flex-direction:column;
+}
+.featured-thumb{
+  flex:1;position:relative;overflow:hidden;background:#e4e4e7;
+}
+.featured-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.featured-thumb .ph{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+.featured-badge{
+  position:absolute;top:16px;left:16px;z-index:2;
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);
+  border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:700;
+  letter-spacing:.06em;color:var(--text);text-transform:uppercase;
+}
+.featured-footer{
+  padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:var(--card);border-top:1px solid var(--border);flex-wrap:wrap;
+}
+.featured-info .fi-name{font-size:16px;font-weight:700;margin-bottom:3px;letter-spacing:-0.2px}
+.featured-info .fi-cat{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot-ready{width:6px;height:6px;border-radius:50%;background:var(--accent1);display:inline-block}
+.featured-btns{display:flex;gap:8px;flex-shrink:0}
+
+/* BUTTON STYLES (shared) */
+.btn-copy{
+  padding:9px 18px;border-radius:999px;border:none;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#fff;font-size:12.5px;font-weight:600;font-family:inherit;
+  cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;
+}
+.btn-copy:hover{opacity:.9}
+.btn-copy.done{background:#22c55e}
+.btn-view{
+  padding:9px 16px;border-radius:999px;
+  background:transparent;border:1.5px solid var(--text);
+  color:var(--text);font-size:12.5px;font-weight:600;font-family:inherit;
+  cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;text-decoration:none;
+}
+.btn-view:hover{background:var(--card2)}
+.btn-view.disabled{opacity:.35;pointer-events:none}
+
+/* FILTER */
+.filter-bar{
+  max-width:1400px;margin:0 auto;padding:0 40px 24px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.search-box{position:relative;flex:0 1 280px}
+.search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted2)}
+.search-box input{
+  width:100%;background:var(--card2);border:1px solid var(--border);
+  border-radius:999px;padding:9px 14px 9px 36px;font-size:13px;font-family:inherit;
+  color:var(--text);outline:none;transition:border-color .15s;
+}
+.search-box input:focus{border-color:var(--accent1)}
+.search-box input::placeholder{color:var(--muted2)}
+.ftag{
+  padding:8px 16px;border-radius:999px;background:transparent;
+  border:1px solid var(--pill-border);color:var(--muted);
+  font-size:12.5px;font-family:inherit;cursor:pointer;transition:all .15s;font-weight:500;
+}
+.ftag:hover{border-color:var(--border2);color:var(--text)}
+.ftag.on{background:var(--text);color:#fff;border-color:var(--text)}
+.count-text{margin-left:auto;color:var(--muted2);font-size:13px}
+
+/* GRID */
+.grid-outer{max-width:1400px;margin:0 auto;padding:0 40px 80px}
+.grid{
+  display:grid;gap:18px;
+  grid-template-columns:repeat(5,1fr);
+}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+
+.site-card{
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  background:var(--card);transition:transform .2s,box-shadow .2s,border-color .2s;
+  display:flex;flex-direction:column;
+}
+.site-card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.08);border-color:var(--border2)}
+.card-thumb{aspect-ratio:16/12;background:var(--card2);position:relative;overflow:hidden}
+.card-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.site-card:hover .card-thumb img{transform:scale(1.04)}
+.card-thumb .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card-tag{
+  position:absolute;top:10px;left:10px;z-index:2;
+  background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);
+  border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;
+  letter-spacing:.05em;color:var(--text);text-transform:uppercase;
+}
+.card-body{padding:13px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-name{font-size:13.5px;font-weight:700;letter-spacing:-0.2px}
+.card-cat{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.card-btns{display:flex;gap:6px;margin-top:auto}
+.card-btns .btn-copy,.card-btns .btn-view{padding:7px 12px;font-size:11.5px;flex:1;justify-content:center}
+
+/* SKELETON */
+.skeleton{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card)}
+.sk-thumb{aspect-ratio:16/12;background:linear-gradient(90deg,#f4f4f5 25%,#ececef 50%,#f4f4f5 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-body{padding:13px 14px}
+.sk-line{height:9px;background:#f0f0f2;border-radius:4px;margin-bottom:7px;width:70%}
+.sk-line.short{width:40%}
+
+/* EMPTY */
+.empty{text-align:center;padding:80px 20px;color:var(--muted)}
+.empty p{margin-top:8px;font-size:13px;color:var(--muted2)}
+
+/* BOTTOM BAR */
+.bottom-bar{
+  max-width:1400px;margin:0 auto;padding:22px 40px 50px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  border-top:1px solid var(--border);
+}
+.bb-left{display:flex;align-items:center;gap:14px}
+.bb-icon{
+  width:38px;height:38px;border-radius:999px;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0;
+}
+.bb-left-text .t1{font-size:14px;font-weight:600;margin-bottom:2px}
+.bb-left-text .t2{font-size:12.5px;color:var(--muted)}
+.bb-right{font-size:12.5px;color:var(--muted);text-align:right}
+.bb-right b{color:var(--text)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(14px);
+  background:var(--text);color:#fff;padding:10px 20px;border-radius:999px;
+  font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);
+  opacity:0;pointer-events:none;transition:all .25s;z-index:9999;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* GRADIENT PLACEHOLDER ORBS */
+.orb{border-radius:50%;filter:blur(40px);position:absolute;opacity:.55}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Prompt Atelier</a>
+  <div class="nav-badge" id="navBadge">✦ New designs added <b>daily</b></div>
+</nav>
+
+<div class="hero-grid">
+  <div class="hero-left">
+    <h1 class="serif">Browse AI Website<br>Designs. <em>Copy the Prompt.</em></h1>
+    <p class="hero-sub">Discover stunning landing pages, hero sections, and experimental layouts, then copy the exact prompt behind each one.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" id="exploreBtn">
+        Explore the gallery
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M7 7h10v10"/></svg>
+      </button>
+      <button class="btn-secondary" id="howBtn">
+        How it works
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4V8z"/></svg>
+      </button>
+    </div>
+    <div class="feature-row">
+      <div class="feature-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1 3-6z"/></svg>
+        <div><div class="ft-title">Prompt included</div><div class="ft-sub">Every design</div></div>
+      </div>
+      <div class="feature-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <div><div class="ft-title">Copy in one click</div><div class="ft-sub">Use it instantly</div></div>
+      </div>
+      <div class="feature-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        <div><div class="ft-title">Remix &amp; customize</div><div class="ft-sub">Make it your own</div></div>
+      </div>
+      <div class="feature-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
+        <div><div class="ft-title">Design source</div><div class="ft-sub">See what inspires</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="featured-card" id="featuredCard">
+    <!-- injected -->
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="search-box">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="searchInput" type="text" placeholder="Search designs…">
+  </div>
+  <div class="tags-row" id="tagsRow" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="ftag on" data-f="all">All</button>
+    <button class="ftag" data-f="Hero Section">Hero Section</button>
+    <button class="ftag" data-f="Waitlist">Waitlist</button>
+    <button class="ftag" data-f="Landing Page">Landing Page</button>
+    <button class="ftag" data-f="Portfolio">Portfolio</button>
+    <button class="ftag" data-f="SaaS">SaaS</button>
+    <button class="ftag" data-f="Dark">Dark</button>
+    <button class="ftag" data-f="Minimal">Minimal</button>
+    <button class="ftag" data-f="Agency">Agency</button>
+  </div>
+  <span class="count-text" id="countText">Loading…</span>
+</div>
+
+<div class="grid-outer">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState" style="display:none">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto;display:block;color:#d4d4d8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <p id="emptyMsg">No designs match your search.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SUPABASE CONFIG
+   ============================================================ */
+const SUPABASE_URL = "https://cjszmnjbbausxxqvjkia.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LLQkgEq1bUA1Kq8CPSeadw_BTUdIJF_";
+/* ============================================================ */
+
+const configured = SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_KEY !== "YOUR_SUPABASE_ANON_KEY";
+let sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+/* Demo fallback */
+const DEMO_SITES = [
+  {id:1,name:"Aetheris Voyage",category:"Hero Section",url:null,prompt:"Design a dark space exploration hero section with a large iridescent 3D orb, serif italic headline 'Venture Past Our Sky', and a minimal nav with 5 links. Palette: black, gold, electric blue."},
+  {id:2,name:"No-Code Waitlist",category:"Waitlist",url:null,prompt:"Create a no-code AI app waitlist page with dark navy background, flowing metallic blue ribbons, centered headline 'A new way to think and create with computers', email input with arrow button, and a 'Play Video Demo' link."},
+  {id:3,name:"Nebula SaaS",category:"SaaS",url:null,prompt:"Design a premium SaaS landing page with deep purple-black gradient, glassmorphic floating nav, bold heading 'Scale without limits', two CTAs, and three glass feature cards."},
+  {id:4,name:"Horizon Portfolio",category:"Portfolio",url:null,prompt:"Build a minimal designer portfolio homepage with large editorial typography, name spanning full width, and three project cards."},
+  {id:5,name:"Crimson Launch",category:"Landing Page",url:null,prompt:"Create a bold product launch landing page with dark crimson energy, animated countdown timer and email waitlist form."},
+  {id:6,name:"Frosted Agency",category:"Agency",url:null,prompt:"Design a premium creative agency landing page with cool dark aesthetic, subtle grid lines, and asymmetric hero layout."}
+];
+
+const GRADIENTS = [
+  ['linear-gradient(145deg,#f3e8ff 0%,#e0e7ff 100%)','rgba(167,139,250,.5)','rgba(99,102,241,.35)'],
+  ['linear-gradient(160deg,#e0f2fe 0%,#dbeafe 100%)','rgba(56,189,248,.45)','rgba(99,102,241,.3)'],
+  ['linear-gradient(145deg,#fae8ff 0%,#ede9fe 100%)','rgba(192,132,252,.45)','rgba(139,92,246,.3)'],
+  ['linear-gradient(145deg,#ffe4e6 0%,#fee2e2 100%)','rgba(251,113,133,.4)','rgba(239,68,68,.25)'],
+  ['linear-gradient(160deg,#d1fae5 0%,#e0f2fe 100%)','rgba(52,211,153,.4)','rgba(56,189,248,.3)'],
+  ['linear-gradient(145deg,#f0fdf4 0%,#ecfdf5 100%)','rgba(74,222,128,.35)','rgba(34,197,94,.25)'],
+];
+const EMOJIS = ['✦','◆','◈','✧','◇','✶','✷','◉','✸','✹','❖','✺'];
+function pick(arr,i){return arr[i % arr.length]}
+
+let sites = [];
+let filter = 'all';
+let query = '';
+
+async function loadSites() {
+  if (!configured) { sites = DEMO_SITES; afterLoad(); return; }
+  const { data, error } = await sb.from('sites').select('*').order('created_at',{ascending:false});
+  if (error || !data || !data.length) { sites = DEMO_SITES; afterLoad(); return; }
+  sites = data.map((s,i)=>({
+    id:s.id,name:s.name,category:s.category,url:s.url,prompt:s.prompt,
+    emoji:pick(EMOJIS,i),gradient:pick(GRADIENTS,i)[0],orbA:pick(GRADIENTS,i)[1],orbB:pick(GRADIENTS,i)[2]
+  }));
+  afterLoad();
+}
+function afterLoad(){
+  if (sites.length) {
+    const latest = sites[0];
+    document.getElementById('navBadge').innerHTML = `✦ New: <b>${esc(latest.name)}</b>`;
+  }
+  render();
+}
+
+function thumbHTML(s, isFeatured) {
+  if (s.url) {
+    const src = `https://api.microlink.io/?url=${encodeURIComponent(s.url)}&screenshot=true&meta=false&embed=screenshot.url`;
+    return `<img src="${src}" loading="lazy" onerror="this.parentElement.innerHTML=fallbackPH('${s.id}',${isFeatured})" alt="">`;
+  }
+  return fallbackPH(s.id, isFeatured);
+}
+function fallbackPH(id, isFeatured) {
+  const s = sites.find(x=>String(x.id)===String(id));
+  if (!s) return '';
+  const sz = isFeatured ? 64 : 34;
+  return `<div class="ph" style="background:${s.gradient}">
+    <div class="orb" style="width:${isFeatured?220:110}px;height:${isFeatured?220:110}px;background:${s.orbA};top:5%;left:10%;"></div>
+    <div class="orb" style="width:${isFeatured?140:70}px;height:${isFeatured?140:70}px;background:${s.orbB};bottom:8%;right:12%;"></div>
+    <span style="position:relative;font-size:${sz}px;color:rgba(0,0,0,0.35);">${s.emoji}</span>
+  </div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function renderFeatured(s) {
+  document.getElementById('featuredCard').innerHTML = `
+    <div class="featured-thumb">
+      <span class="featured-badge">✦ Featured</span>
+      ${thumbHTML(s, true)}
+    </div>
+    <div class="featured-footer">
+      <div class="featured-info">
+        <div class="fi-name">${esc(s.name)}</div>
+        <div class="fi-cat"><span class="dot-ready"></span>${esc(s.category)} &nbsp;•&nbsp; Prompt ready</div>
+      </div>
+      <div class="featured-btns">
+        <button class="btn-copy" data-id="${s.id}" id="featCopyBtn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy prompt
+        </button>
+      </div>
+    </div>
+  `;
+  document.getElementById('featCopyBtn').addEventListener('click', () => quickCopy(s.id, document.getElementById('featCopyBtn')));
+}
+
+function cardHTML(s) {
+  return `<div class="site-card">
+    <div class="card-thumb">
+      <span class="card-tag">${esc(s.category)}</span>
+      ${thumbHTML(s,false)}
+    </div>
+    <div class="card-body">
+      <div class="card-name">${esc(s.name)}</div>
+      <div class="card-cat"><span class="dot-ready"></span>Prompt ready</div>
+      <div class="card-btns">
+        <button class="btn-copy" data-id="${s.id}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy prompt
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function skeletons(n){
+  return Array.from({length:n}).map(()=>`<div class="skeleton"><div class="sk-thumb"></div><div class="sk-body"><div class="sk-line"></div><div class="sk-line short"></div></div></div>`).join('');
+}
+
+function render() {
+  const q = query.trim().toLowerCase();
+  const filtered = sites.filter(s=>{
+    const mf = filter==='all' || s.category===filter;
+    const ms = !q || s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.prompt||'').toLowerCase().includes(q);
+    return mf && ms;
+  });
+
+  document.getElementById('countText').textContent = `${filtered.length} design${filtered.length!==1?'s':''}`;
+
+  if (!filtered.length) {
+    document.getElementById('grid').innerHTML = '';
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('featuredCard').style.display = 'none';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('featuredCard').style.display = 'flex';
+
+  renderFeatured(filtered[0]);
+  const rest = filtered.slice(1);
+  document.getElementById('grid').innerHTML = rest.map(cardHTML).join('');
+}
+
+document.getElementById('tagsRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.ftag'); if(!btn) return;
+  document.querySelectorAll('.ftag').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); filter = btn.dataset.f; render();
+});
+document.getElementById('searchInput').addEventListener('input', e=>{ query=e.target.value; render(); });
+document.getElementById('exploreBtn').addEventListener('click', ()=>{
+  document.querySelector('.filter-bar').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('howBtn').addEventListener('click', ()=>{
+  toast('Pick a design, click "Copy prompt", paste it into your AI builder ✦');
+});
+
+document.getElementById('grid').addEventListener('click', e=>{
+  const btn = e.target.closest('.btn-copy');
+  if (btn) quickCopy(btn.dataset.id, btn);
+});
+
+function quickCopy(id, btn){
+  const s = sites.find(x=>String(x.id)===String(id));
+  if (!s) return;
+  navigator.clipboard.writeText(s.prompt).then(()=>{
+    const orig = btn.innerHTML;
+    btn.classList.add('done');
+    btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied`;
+    toast('Prompt copied!');
+    setTimeout(()=>{ btn.classList.remove('done'); btn.innerHTML = orig; }, 2000);
+  });
+}
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+/* INIT */
+document.getElementById('grid').innerHTML = skeletons(5);
+loadSites();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && configured) loadSites(); });
+</script>
+</body>
+</html>
