@@ -360,7 +360,13 @@ function afterLoad(){
   render();
 }
 
+function isVideoUrl(url) {
+  return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url);
+}
 function thumbHTML(s, isFeatured) {
+  if (s.url && isVideoUrl(s.url)) {
+    return `<video src="${esc(s.url)}" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.parentElement.innerHTML=fallbackPH('${s.id}',${isFeatured})"></video>`;
+  }
   if (s.url) {
     const src = `https://api.microlink.io/?url=${encodeURIComponent(s.url)}&screenshot=true&meta=false&embed=screenshot.url`;
     return `<img src="${src}" loading="lazy" onerror="this.parentElement.innerHTML=fallbackPH('${s.id}',${isFeatured})" alt="">`;
